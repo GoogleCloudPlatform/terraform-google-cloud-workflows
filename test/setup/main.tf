@@ -114,3 +114,9 @@ resource "google_project_iam_member" "compute_default_workflows_invoker" {
   role    = "roles/workflows.invoker"
   member  = "serviceAccount:${data.google_compute_default_service_account.default.email}"
 }
+
+resource "google_project_iam_member" "compute_default_eventarc_receiver" {
+  project = module.project.project_id
+  role    = "roles/eventarc.eventReceiver"
+  member  = "serviceAccount:${data.google_compute_default_service_account.default.email}"
+}
