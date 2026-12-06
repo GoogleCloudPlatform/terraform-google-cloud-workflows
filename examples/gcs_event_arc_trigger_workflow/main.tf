@@ -64,7 +64,7 @@ resource "random_string" "string" {
 
 module "service_account" {
   source     = "terraform-google-modules/service-accounts/google"
-  version    = "~> 4.1.1"
+  version    = "~> 4.7"
   project_id = var.project_id
   prefix     = "eventarc-wf-${random_string.string.result}"
   names      = ["simple"]
@@ -75,7 +75,7 @@ module "service_account" {
 
 module "gcs_buckets" {
   source          = "terraform-google-modules/cloud-storage/google"
-  version         = "~> 3.4.0"
+  version         = "~> 10.0"
   location        = "us-central1"
   project_id      = var.project_id
   names           = ["wf-bucket"]
