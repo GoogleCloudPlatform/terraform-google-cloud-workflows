@@ -46,6 +46,7 @@ Functional examples are included in the
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| deletion\_protection | Whether Terraform will be prevented from destroying the workflow. | `bool` | `false` | no |
 | location | The name of the location where workflow will be created | `string` | n/a | yes |
 | project\_id | The project ID to deploy to | `string` | n/a | yes |
 | service\_account\_email | Service account email. | `string` | `null` | no |
