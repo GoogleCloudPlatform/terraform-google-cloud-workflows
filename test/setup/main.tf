@@ -49,6 +49,7 @@ module "project" {
   folder_id               = var.folder_id
   billing_account         = var.billing_account
   default_service_account = "keep"
+  auto_create_network     = true
   activate_apis           = flatten(values(local.per_module_services))
 }
 
