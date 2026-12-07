@@ -108,7 +108,7 @@ resource "random_string" "string" {
 module "service_account" {
   count         = var.service_account_create ? 1 : 0
   source        = "terraform-google-modules/service-accounts/google"
-  version       = "~> 4.1.1"
+  version       = "~> 5.1"
   project_id    = var.project_id
   prefix        = "wf-${random_string.string[0].result}"
   names         = ["simple"]
@@ -116,11 +116,12 @@ module "service_account" {
 }
 
 resource "google_workflows_workflow" "workflow" {
-  name            = var.workflow_name
-  region          = var.region
-  description     = var.workflow_description
-  service_account = local.service_account_email
-  project         = var.project_id
-  labels          = var.workflow_labels
-  source_contents = var.workflow_source
+  name                = var.workflow_name
+  region              = var.region
+  description         = var.workflow_description
+  service_account     = local.service_account_email
+  project             = var.project_id
+  labels              = var.workflow_labels
+  source_contents     = var.workflow_source
+  deletion_protection = var.deletion_protection
 }

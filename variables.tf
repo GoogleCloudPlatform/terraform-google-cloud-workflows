@@ -90,3 +90,9 @@ variable "service_account_create" {
   type        = bool
   default     = false
 }
+
+variable "deletion_protection" {
+  description = "Whether Terraform will be prevented from destroying the workflow."
+  type        = bool
+  default     = false
+}

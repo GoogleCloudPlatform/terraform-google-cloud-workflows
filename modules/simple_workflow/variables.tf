@@ -51,3 +51,9 @@ variable "service_account_email" {
   type        = string
   default     = null
 }
+
+variable "deletion_protection" {
+  description = "Whether Terraform will be prevented from destroying the workflow."
+  type        = bool
+  default     = false
+}

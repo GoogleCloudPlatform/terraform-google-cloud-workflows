@@ -17,7 +17,6 @@
 package event_arc_trigger_workflow
 
 import (
-	"fmt"
 	"testing"
 	"time"
 
@@ -28,14 +27,14 @@ import (
 
 // Retry if these errors are encountered.
 var retryErrors = map[string]string{
-	".*Provider produced inconsistent final plan.*": "Provider bug, retry",
+	".*Provider produced inconsistent final plan.*":                                  "Provider bug, retry",
+	".*Workflows service agent doesn't have permission to access the service account.*": "IAM eventual consistency after SA creation, retry",
 }
 
 func TestPubsubEventArcTriggerWorkflow(t *testing.T) {
 	bpt := tft.NewTFBlueprintTest(t, tft.WithRetryableTerraformErrors(retryErrors, 5, time.Minute))
 
 	bpt.DefineVerify(func(assert *assert.Assertions) {
-		waitSeconds := 5
 		bpt.DefaultVerify(assert)
 
 		projectId := bpt.GetStringOutput("project_id")
@@ -57,14 +56,22 @@ func TestPubsubEventArcTriggerWorkflow(t *testing.T) {
 		pubSubTrigger := gcloud.Run(t, "pubsub topics publish "+pubsubTopicId+" --message \"TestPubsubMessage\"", gcOpsNoLoc)
 		assert.Equal(1, len(pubSubTrigger.Get("messageIds").Array()), "Pubsub Published Messages Should be 1")
 
-		fmt.Println("Sleeping for ", waitSeconds, " seconds")
-		time.Sleep(5 * time.Second)
+		var workflowExecutionId string
+		var state string
+		for i := 0; i < 12; i++ {
+			executions := gcloud.Run(t, "workflows executions list "+workflowId, gcOps).Array()
+			if len(executions) > 0 {
+				state = executions[0].Get("state").String()
+				workflowExecutionId = executions[0].Get("name").String()
+				if state == "SUCCEEDED" || state == "FAILED" || state == "CANCELLED" {
+					break
+				}
+			}
+			time.Sleep(10 * time.Second)
+		}
+		assert.Equal("SUCCEEDED", state, "Workflow Job should be in SUCCEEDED status")
 
-		workflowExecution := gcloud.Run(t, "workflows  executions list "+workflowId, gcOps).Array()[0]
-		assert.Equal("SUCCEEDED", workflowExecution.Get("state").String(), "Workflow Job should be in SUCCEEDED status")
-
-		workflowExecutionId := workflowExecution.Get("name").String()
-		workflowExecutionInfo := gcloud.Run(t, "workflows  executions describe --workflow="+workflowId+" "+workflowExecutionId, gcOps)
+		workflowExecutionInfo := gcloud.Run(t, "workflows executions describe --workflow="+workflowId+" "+workflowExecutionId, gcOps)
 		assert.Contains(workflowExecutionInfo.Get("result").String(), "TestPubsubMessage", "Workflow Job result should contain object name")
 	})
 

@@ -15,11 +15,12 @@
  */
 
 resource "google_workflows_workflow" "simple_workflow" {
-  name            = var.workflow_name
-  region          = var.location
-  description     = var.workflow_description
-  service_account = var.service_account_email
-  project         = var.project_id
-  labels          = var.workflow_labels
-  source_contents = var.workflow_source
+  name                = var.workflow_name
+  region              = var.location
+  description         = var.workflow_description
+  service_account     = var.service_account_email
+  project             = var.project_id
+  labels              = var.workflow_labels
+  source_contents     = var.workflow_source
+  deletion_protection = var.deletion_protection
 }
