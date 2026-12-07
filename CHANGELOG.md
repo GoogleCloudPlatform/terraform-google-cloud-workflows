@@ -8,6 +8,19 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This changelog is generated automatically based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
+## [0.3.0](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/compare/v0.2.0...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **deps:** Update Terraform google to v8 ([#22](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/issues/22)) ([d1c935e](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/commit/d1c935ef8dc13810c4bb10c480c7813be437c4ae))
+
+
+### Bug Fixes
+
+* grant workflows.invoker to default compute SA and poll workflow ([#66](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/issues/66)) ([11cea28](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/commit/11cea28f80334d3310bc9f6a89ee33f008a8a047))
+* populate null defaultValue in cloud-workflows blueprint metadata ([#64](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/issues/64)) ([4c43138](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/commit/4c431381b5d8e9e7f003ec7e9bdbdc256bc2989c))
+
 ## [0.2.0](https://github.com/GoogleCloudPlatform/terraform-google-cloud-workflows/compare/v0.1.1...v0.2.0) (2026-01-12)
 
 

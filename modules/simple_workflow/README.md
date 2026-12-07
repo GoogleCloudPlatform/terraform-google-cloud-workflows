@@ -13,7 +13,7 @@ The resources/services/activations/deletions that this module will create/trigge
 ```hcl
 module "cloud_workflow" {
   source  = "GoogleCloudPlatform/cloud-workflows/google"
-  version = "~> 0.2"
+  version = "~> 0.3"
 
   workflow_name         = "wf-sample"
   region                = "us-central1"
