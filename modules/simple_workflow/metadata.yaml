@@ -80,6 +80,10 @@ spec:
               version: ">= 4.4"
             spec:
               outputExpr: email
+      - name: deletion_protection
+        description: Whether Terraform will be prevented from destroying the workflow.
+        varType: bool
+        defaultValue: false
     outputs:
       - name: revision_id
         description: The revision of the workflow. A new one is generated if the service account or source contents is changed.
@@ -102,4 +106,4 @@ spec:
       - storage.googleapis.com
     providerVersions:
       - source: hashicorp/google
-        version: ">= 3.53, < 7"
+        version: ">= 3.53, < 9"

@@ -27,6 +27,7 @@ locals {
     ],
     root = [
       "iam.googleapis.com",
+      "compute.googleapis.com",
       "cloudresourcemanager.googleapis.com",
       "storage-api.googleapis.com",
       "serviceusage.googleapis.com",
@@ -49,6 +50,7 @@ module "project" {
   folder_id               = var.folder_id
   billing_account         = var.billing_account
   default_service_account = "keep"
+  auto_create_network     = true
   activate_apis           = flatten(values(local.per_module_services))
 }
 
@@ -102,4 +104,21 @@ resource "google_project_iam_member" "workflow_service_agent" {
 resource "time_sleep" "wait_after_apis" {
   create_duration = "240s"
   depends_on      = [module.project]
+}
+
+data "google_compute_default_service_account" "default" {
+  project    = module.project.project_id
+  depends_on = [time_sleep.wait_after_apis]
+}
+
+resource "google_project_iam_member" "compute_default_workflows_invoker" {
+  project = module.project.project_id
+  role    = "roles/workflows.invoker"
+  member  = "serviceAccount:${data.google_compute_default_service_account.default.email}"
+}
+
+resource "google_project_iam_member" "compute_default_eventarc_receiver" {
+  project = module.project.project_id
+  role    = "roles/eventarc.eventReceiver"
+  member  = "serviceAccount:${data.google_compute_default_service_account.default.email}"
 }

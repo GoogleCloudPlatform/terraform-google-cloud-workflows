@@ -103,6 +103,10 @@ spec:
         description: Auto-create service account.
         varType: bool
         defaultValue: false
+      - name: deletion_protection
+        description: Whether Terraform will be prevented from destroying the workflow.
+        varType: bool
+        defaultValue: false
     outputs:
       - name: event_arc_id
         description: Google Event Arc id
@@ -136,6 +140,6 @@ spec:
       - storage.googleapis.com
     providerVersions:
       - source: hashicorp/google
-        version: ">= 3.53, < 5.0"
+        version: ">= 3.53, < 9.0"
       - source: hashicorp/random
         version: ~> 3.4.3

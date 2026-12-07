@@ -49,7 +49,8 @@ func uploadToGCS(bucket, file string) {
 
 // Retry if these errors are encountered.
 var retryErrors = map[string]string{
-	".*Provider produced inconsistent final plan.*": "Provider bug, retry",
+	".*Provider produced inconsistent final plan.*":                                  "Provider bug, retry",
+	".*Workflows service agent doesn't have permission to access the service account.*": "IAM eventual consistency after SA creation, retry",
 }
 
 
@@ -79,15 +80,22 @@ func TestGcsEventArcTriggerWorkflow(t *testing.T) {
 		fmt.Println("Uploading a sample file to GCS Bucket " + gcsBucket)
 		uploadToGCS(gcsBucket, sampleFile)
 
-		fmt.Println("Sleeping for ", waitSeconds, " seconds")
-		time.Sleep(5 * time.Second)
+		var workflowExecutionId string
+		var state string
+		for i := 0; i < 12; i++ {
+			executions := gcloud.Run(t, "workflows executions list "+workflowId, gcOps).Array()
+			if len(executions) > 0 {
+				state = executions[0].Get("state").String()
+				workflowExecutionId = executions[0].Get("name").String()
+				if state == "SUCCEEDED" || state == "FAILED" || state == "CANCELLED" {
+					break
+				}
+			}
+			time.Sleep(10 * time.Second)
+		}
+		assert.Equal("SUCCEEDED", state, "Workflow Job should be in SUCCEEDED status")
 
-		workflowExecution := gcloud.Run(t, "workflows  executions list "+workflowId, gcOps).Array()[0]
-		assert.Equal("SUCCEEDED", workflowExecution.Get("state").String(), "Workflow Job should be in SUCCEEDED status")
-		// assert.Contains(filepath.Base(sampleFile), workflowExecution.Get("result").String(), "Workflow Job result should contain object name")
-
-		workflowExecutionId := workflowExecution.Get("name").String()
-		workflowExecutionInfo := gcloud.Run(t, "workflows  executions describe --workflow="+workflowId+" "+workflowExecutionId, gcOps)
+		workflowExecutionInfo := gcloud.Run(t, "workflows executions describe --workflow="+workflowId+" "+workflowExecutionId, gcOps)
 		assert.Contains(workflowExecutionInfo.Get("result").String(), filepath.Base(sampleFile), "Workflow Job result should contain object name")
 	})
 

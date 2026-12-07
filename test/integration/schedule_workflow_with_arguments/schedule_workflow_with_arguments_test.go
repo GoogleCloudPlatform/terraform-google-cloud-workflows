@@ -52,14 +52,22 @@ func TestScheduleWorkflowWithArgs(t *testing.T) {
 		schedulerTrigger := gcloud.Run(t, "scheduler jobs run "+schedulerJobId, gcOps)
 		assert.Equal("ENABLED", schedulerTrigger.Get("state").String(), "Scheduler Job should be in ENABLED status")
 
-		fmt.Println("Sleeping for ", waitSeconds, " seconds")
-		time.Sleep(5 * time.Second)
+		var workflowExecutionId string
+		var state string
+		for i := 0; i < 12; i++ {
+			executions := gcloud.Run(t, "workflows executions list "+workflowId, gcOps).Array()
+			if len(executions) > 0 {
+				state = executions[0].Get("state").String()
+				workflowExecutionId = executions[0].Get("name").String()
+				if state == "SUCCEEDED" || state == "FAILED" || state == "CANCELLED" {
+					break
+				}
+			}
+			time.Sleep(10 * time.Second)
+		}
+		assert.Equal("SUCCEEDED", state, "Workflow Job should be in SUCCEEDED status")
 
-		workflowExecution := gcloud.Run(t, "workflows  executions list "+workflowId, gcOps).Array()[0]
-		assert.Equal("SUCCEEDED", workflowExecution.Get("state").String(), "Workflow Job should be in SUCCEEDED status")
-
-		workflowExecutionId := workflowExecution.Get("name").String()
-		workflowExecutionInfo := gcloud.Run(t, "workflows  executions describe --workflow="+workflowId+" "+workflowExecutionId, gcOps)
+		workflowExecutionInfo := gcloud.Run(t, "workflows executions describe --workflow="+workflowId+" "+workflowExecutionId, gcOps)
 		assert.Contains(workflowExecutionInfo.Get("result").String(), "Monday", "Workflow Job result should contain object name")
 
 	})
